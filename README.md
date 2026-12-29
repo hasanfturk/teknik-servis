@@ -22,7 +22,13 @@ Uygulama http://127.0.0.1:5000 adresinde açılır.
 
 `kurulum.py`, `TeknikServisFinal` veritabanını oluşturur ve örnek verileri yükler. Tekrar çalıştırıldığında bu veritabanını **başlangıç durumuna döndürür** (testlerin aynı verilerle tekrarlanması için). Vizedeki `TeknikServis` veritabanına dokunmaz.
 
-Farklı bir sunucu veya veritabanı için `DB_SERVER` ve `DB_NAME` ortam değişkenleri kullanılabilir.
+Sunucu adı farklıysa, komutlardan önce aynı pencerede ayarlanır:
+
+```
+set DB_SERVER=.\SQLEXPRESS
+```
+
+Veritabanı adı da `DB_NAME` ile değiştirilebilir.
 
 ## Giriş
 
@@ -46,6 +52,8 @@ Karar bekleyen tekliflerde son geçerlilik tarihine 0 – 3 gün kaldıysa "sür
 | db.py | Veritabanı bağlantısı |
 | kurulum.py | Veritabanını kurar / sıfırlar |
 | TEST_PLANI.md | Gereksinimler ve test case'ler |
+| STATIK_INCELEME.md | Statik inceleme bulguları |
 | kanit/ | Test ekran görüntüleri |
+| belgeler/ | Gereksinim belgesi, Use Case diyagramı ve ERD |
 | sql/ | schema.sql, seed.sql, queries.sql |
 | templates/, static/ | Ekranlar |
