@@ -249,7 +249,7 @@ def talep_yeni():
 @app.post("/talep/<int:talep_id>/karar")
 @rol_gerekli(MUSTERI)
 def teklif_karar(talep_id):
-    """FR-06: müşteri teklifi onaylar (Onarımda) veya reddeder (Kapandı)."""
+    """FR-06: müşteri teklifi onaylar (Onarımda) veya reddeder (Kapandı); süresi dolan teklif onaylanamaz."""
     kararlar = {"onayla": ("Kabul Edildi", "Onarımda"), "reddet": ("Reddedildi", "Kapandı")}
     if request.form.get("karar") not in kararlar:
         raise KuralHatasi("Geçerli bir karar seçilmelidir.")
@@ -257,6 +257,8 @@ def teklif_karar(talep_id):
     with db.islem() as imlec:
         talep = talep_getir(imlec, talep_id)
         durum_bekle(talep, "Teklif Verildi")
+        if request.form["karar"] == "onayla" and talep["gecerlilik_tarihi"] < date.today():
+            raise KuralHatasi("Teklifin süresi dolduğu için onaylanamaz. Teklif yalnızca reddedilebilir.")
         imlec.execute("UPDATE FiyatTeklifi SET durum = ? WHERE teklif_id = ? AND durum = ?",
                       (teklif_durumu, talep["teklif_id"], "Karar Bekliyor"))
         degisti_mi(imlec)
