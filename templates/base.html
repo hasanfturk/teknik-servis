@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}Teknik Servis{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+<header>
+  <a class="ad" href="{{ url_for('talepler') }}">Teknik Servis Takip</a>
+  {% if g.kullanici %}
+  <nav>
+    <a href="{{ url_for('talepler') }}">Talepler</a>
+    {% if g.kullanici.rol == 'Müşteri' %}<a href="{{ url_for('talep_yeni') }}">Yeni talep</a>{% endif %}
+  </nav>
+  <span class="kim">{{ g.kullanici.ad_soyad }} ({{ g.kullanici.rol }})</span>
+  <form method="post" action="{{ url_for('cikis') }}"><button class="ikincil">Çıkış</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for tur, mesaj in get_flashed_messages(with_categories=true) %}<p class="mesaj {{ tur }}" role="status">{{ mesaj }}</p>{% endfor %}
+  {% block icerik %}{% endblock %}
+</main>
+</body>
+</html>

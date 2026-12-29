@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Giriş</h1>
+<form method="post" class="kutu">
+  <label for="k">Kullanıcı</label>
+  <select id="k" name="kullanici_id" required>
+    <option value="">Seçiniz</option>
+    {% for k in kullanicilar %}<option value="{{ k.kullanici_id }}">{{ k.ad_soyad }} ({{ k.rol }})</option>{% endfor %}
+  </select>
+  <button>Giriş yap</button>
+</form>
+{% endblock %}

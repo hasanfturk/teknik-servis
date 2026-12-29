@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>{% if g.kullanici.rol == 'Müşteri' %}Taleplerim{% elif g.kullanici.rol == 'Teknisyen' %}Bana atanan açık talepler{% else %}Tüm talepler{% endif %}</h1>
+{% if talepler %}
+<div class="tablo"><table>
+<tr><th>No</th><th>Müşteri</th><th>Cihaz</th><th>Arıza</th><th>Teknisyen</th><th>Durum</th><th>Açılış</th></tr>
+{% for t in talepler %}
+<tr>
+  <td><a href="{{ url_for('talep_detay', talep_id=t.talep_id) }}">{{ t.talep_id }}</a></td>
+  <td>{{ t.musteri }}</td><td>{{ t.marka_model }}</td><td>{{ t.ariza_aciklamasi }}</td>
+  <td>{{ t.teknisyen or '-' }}</td><td><b>{{ t.durum }}</b></td><td>{{ t.acilis_tarihi.strftime('%d.%m.%Y %H:%M') }}</td>
+</tr>
+{% endfor %}
+</table></div>
+{% else %}<p>Gösterilecek talep yok.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set rol = g.kullanici.rol %}
+{% macro tarih(d) %}{{ d.strftime('%d.%m.%Y %H:%M') if d else '-' }}{% endmacro %}
+{% block icerik %}
+<h1>Talep {{ t.talep_id }} <span class="durum">{{ t.durum }}</span></h1>
+<dl>
+  <dt>Müşteri</dt><dd>{{ t.musteri }}</dd>
+  <dt>Cihaz</dt><dd>{{ t.cihaz_turu }}, {{ t.marka_model }}</dd>
+  <dt>Arıza</dt><dd>{{ t.ariza_aciklamasi }}</dd>
+  <dt>Açılış</dt><dd>{{ tarih(t.acilis_tarihi) }}</dd>
+  <dt>Teknisyen</dt><dd>{{ t.teknisyen or '-' }}</dd>
+  <dt>İnceleme notu</dt><dd>{{ t.inceleme_notu or '-' }}</dd>
+  {% if t.teklif_id %}
+  <dt>Teklif</dt><dd>{{ t.ucret }} TL, {{ t.teklif_aciklamasi }}</dd>
+  <dt>Teklif geçerlilik</dt><dd>{{ t.gecerlilik_tarihi.strftime('%d.%m.%Y') }}</dd>
+  <dt>Teklif durumu</dt><dd>{{ t.teklif_durumu }}</dd>
+  {% endif %}
+  {% if t.baslangic_tarihi %}
+  <dt>Onarım başlangıcı</dt><dd>{{ tarih(t.baslangic_tarihi) }}</dd>
+  <dt>Onarım bitişi</dt><dd>{{ tarih(t.bitis_tarihi) }}</dd>
+  {% endif %}
+  <dt>Teslim</dt><dd>{{ tarih(t.teslim_tarihi) }}</dd>
+</dl>
+
+{% if rol == 'Görevli' and t.durum == 'Açık' %}
+<form method="post" action="{{ url_for('talep_ata', talep_id=t.talep_id) }}" class="kutu">
+  <h2>Teknisyene ata</h2>
+  <label for="tk">Teknisyen</label>
+  <select id="tk" name="teknisyen_id"><option value="">Seçiniz</option>
+  {% for k in teknisyenler %}<option value="{{ k.kullanici_id }}">{{ k.ad_soyad }}</option>{% endfor %}</select>
+  <button>Ata</button>
+</form>
+{% elif rol == 'Görevli' and t.durum == 'Onarımda' %}
+<form method="post" action="{{ url_for('teslim_et', talep_id=t.talep_id) }}" class="kutu"><h2>Teslim</h2><button>Cihazı teslim et</button></form>
+{% elif rol == 'Teknisyen' and t.durum == 'Atandı' %}
+<form method="post" action="{{ url_for('inceleme_kaydet', talep_id=t.talep_id) }}" class="kutu">
+  <h2>İnceleme</h2>
+  <label for="n">İnceleme notu</label><textarea id="n" name="inceleme_notu" rows="3" maxlength="500"></textarea>
+  <button>Notu kaydet</button>
+</form>
+{% elif rol == 'Teknisyen' and t.durum == 'İncelemede' %}
+<form method="post" action="{{ url_for('teklif_ver', talep_id=t.talep_id) }}" class="kutu">
+  <h2>Fiyat teklifi</h2>
+  <label for="u">Ücret (TL)</label><input id="u" name="ucret" inputmode="decimal">
+  <label for="ac">Yapılacak iş</label><input id="ac" name="aciklama" maxlength="300">
+  <label for="g">Son geçerlilik tarihi</label><input id="g" type="date" name="gecerlilik_tarihi">
+  <button>Teklifi gönder</button>
+</form>
+{% elif rol == 'Teknisyen' and t.durum in ('Teklif Verildi', 'Onarımda') and not t.baslangic_tarihi %}
+<form method="post" action="{{ url_for('onarim_baslat', talep_id=t.talep_id) }}" class="kutu"><h2>Onarım</h2><button>Onarımı başlat</button></form>
+{% elif rol == 'Teknisyen' and t.durum == 'Onarımda' and not t.bitis_tarihi %}
+<form method="post" action="{{ url_for('onarim_bitir', talep_id=t.talep_id) }}" class="kutu"><h2>Onarım</h2><button>Onarımı tamamla</button></form>
+{% elif rol == 'Müşteri' and t.durum == 'Teklif Verildi' %}
+<form method="post" action="{{ url_for('teklif_karar', talep_id=t.talep_id) }}" class="kutu">
+  <h2>Teklife karar ver</h2>
+  <div class="yan"><button name="karar" value="onayla">Onayla</button><button name="karar" value="reddet" class="ikincil">Reddet</button></div>
+</form>
+{% endif %}
+{% endblock %}

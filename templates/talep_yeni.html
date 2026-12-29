@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Yeni servis talebi</h1>
+<form method="post" class="kutu">
+  <label for="a">Cihaz türü</label><input id="a" name="cihaz_turu" maxlength="50">
+  <label for="b">Marka ve model</label><input id="b" name="marka_model" maxlength="100">
+  <label for="c">Arıza açıklaması</label><textarea id="c" name="ariza_aciklamasi" rows="4" maxlength="500"></textarea>
+  <button>Talebi gönder</button>
+</form>
+{% endblock %}

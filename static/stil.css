@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#1d2329;background:#f5f6f7}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:12px 24px;background:#fff;border-bottom:1px solid #d5d9dd}
+header .ad{font-weight:700;color:#1d2329;text-decoration:none}
+nav{display:flex;gap:16px}
+.kim{margin-left:auto}
+a{color:#1f5a8a}
+main{max-width:1080px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 18px}h2{font-size:18px;margin:0}
+.durum{font-size:15px;font-weight:600;padding:4px 10px;border:1px solid #1d2329;border-radius:4px;vertical-align:middle}
+.tablo{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e1e4e7}th{background:#e9ecef}
+dl{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;background:#fff;padding:18px;margin:0 0 20px}
+dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+.kutu{display:grid;gap:10px;max-width:520px;background:#fff;padding:18px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #8b949c;border-radius:4px;width:100%}
+button{font:inherit;font-weight:600;padding:9px 18px;border:1px solid #1f5a8a;border-radius:4px;background:#1f5a8a;color:#fff;cursor:pointer;justify-self:start}
+button.ikincil{background:#fff;color:#1f5a8a}
+.yan{display:flex;gap:10px}
+.mesaj{padding:10px 14px;border-left:5px solid;background:#fff;margin:0 0 18px}
+.basari{border-color:#2c7a4b}.hata{border-color:#b3261e}
