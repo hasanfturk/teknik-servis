@@ -19,6 +19,7 @@
 </header>
 <main>
   {% for tur, mesaj in get_flashed_messages(with_categories=true) %}<p class="mesaj {{ tur }}" role="status">{{ mesaj }}</p>{% endfor %}
+  {% for u in uyarilar or [] %}<p class="mesaj uyari" role="alert"><b>Uyarı:</b> {{ u }}</p>{% endfor %}
   {% block icerik %}{% endblock %}
 </main>
 </body>

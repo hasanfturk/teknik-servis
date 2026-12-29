@@ -1,4 +1,4 @@
-"""Teknik Servis ve Tamir Takip Sistemi - web uygulaması (FR-01 ... FR-08)."""
+"""Teknik Servis ve Tamir Takip Sistemi - web uygulaması (FR-01 ... FR-11)."""
 import os
 import secrets
 from datetime import date
@@ -17,6 +17,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 MUSTERI, GOREVLI, TEKNISYEN = "Müşteri", "Görevli", "Teknisyen"
 ACIK_DURUMLAR = ("Açık", "Atandı", "İncelemede", "Teklif Verildi", "Onarımda")
 EN_YUKSEK_UCRET = Decimal("99999999.99")  # DECIMAL(10,2) üst sınırı
+UYARI_GUN = 3  # FR-09: son geçerlilik tarihine bu kadar gün veya daha az kalınca uyarı verilir
 
 TALEP_SORGUSU = """
 SELECT t.talep_id, t.durum, t.ariza_aciklamasi, t.inceleme_notu, t.acilis_tarihi, t.teslim_tarihi,
@@ -106,6 +107,27 @@ def talep_getir(imlec, talep_id):
     return talep
 
 
+def teklif_uyarisi(talep, bugun):
+    """FR-09, FR-10: karar bekleyen teklifin süresi için uyarı metni; uyarı yoksa None."""
+    if talep["teklif_durumu"] != "Karar Bekliyor":
+        return None
+    son_gun = talep["gecerlilik_tarihi"]
+    kalan = (son_gun - bugun).days
+    on_ek = f"Talep {talep['talep_id']} ({talep['marka_model']}):"
+    if kalan < 0:
+        return f"{on_ek} teklifin süresi doldu. Son geçerlilik tarihi: {son_gun:%d.%m.%Y}"
+    if kalan <= UYARI_GUN:
+        sure = "bugün son gün" if kalan == 0 else f"{kalan} gün kaldı"
+        return f"{on_ek} teklifin süresi yaklaşıyor, {sure}. Son geçerlilik tarihi: {son_gun:%d.%m.%Y}"
+    return None
+
+
+def uyarilari_bul(talepler):
+    """FR-11: uyarılar saklanmaz, her sayfa açılışında güncel veriden hesaplanır."""
+    bugun = date.today()
+    return [u for u in (teklif_uyarisi(t, bugun) for t in talepler) if u]
+
+
 def durum_bekle(talep, *durumlar):
     if talep["durum"] not in durumlar:
         raise KuralHatasi(f"Bu işlem \"{talep['durum']}\" durumundaki bir talepte yapılamaz.")
@@ -190,7 +212,7 @@ def talepler():
         kosul, parametreler = "", []
     with db.islem() as imlec:
         liste = db.satirlar(imlec, TALEP_SORGUSU + kosul + " ORDER BY t.talep_id", *parametreler)
-    return render_template("talepler.html", talepler=liste)
+    return render_template("talepler.html", talepler=liste, uyarilar=uyarilari_bul(liste))
 
 
 @app.get("/talep/<int:talep_id>")
@@ -200,7 +222,7 @@ def talep_detay(talep_id):
         talep = talep_getir(imlec, talep_id)
         teknisyenler = db.satirlar(
             imlec, "SELECT kullanici_id, ad_soyad FROM Kullanici WHERE rol = ? ORDER BY ad_soyad", TEKNISYEN)
-    return render_template("talep.html", t=talep, teknisyenler=teknisyenler, bugun=date.today())
+    return render_template("talep.html", t=talep, teknisyenler=teknisyenler, uyarilar=uyarilari_bul([talep]))
 
 
 # ---------- Müşteri işlemleri ----------
